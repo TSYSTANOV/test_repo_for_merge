@@ -1,0 +1,19 @@
+# dependencies
+**/node_modules
+
+# build
+front/build
+front/dist
+**/build
+**/dist
+
+# env
+.env
+**/.env
+
+# logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db

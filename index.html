@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  </head>
+  <body>
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+    <div id="map" style="height: 500px"></div>
+
+    <script>
+      const map = L.map("map").setView([49.0, 31.0], 6);
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "© OpenStreetMap",
+      }).addTo(map);
+
+      const users = {
+        "Кравець Віктор": {
+          lat: 50.45,
+          lng: 30.52,
+          user: "Кравець Віктор",
+          available: "З 01.03.2027р",
+        },
+        "Бернадський Богдан": {
+          lat: 50.46,
+          lng: 30.52,
+          user: "Бернадський Богдан",
+          available: "З 12.05.2026р",
+        },
+        "Дудник Володимир": {
+          lat: 49.84,
+          lng: 24.03,
+          user: "Дудник Володимир",
+          available: "З 12.05.2026р",
+        },
+        "Підмалівський Сергій": {
+          lat: 47.23,
+          lng: 30.03,
+          user: "Підмалівський Сергій",
+          available: "З 12.05.2026р",
+        },
+        "Мельник Віталій": {
+          lat: 49.56,
+          lng: 32.03,
+          user: "Мельник Віталій",
+          available: "З 22.05.2026р",
+        },
+        "Салюк Сергій": {
+          lat: 47.97,
+          lng: 24.03,
+          user: "Салюк Сергій",
+          available: "З 26.06.2026р",
+        },
+      };
+
+      const positions = {
+        p1: {
+          lat: 48.48,
+          lng: 33.55,
+          msg: `Обєкт: Авалон. Запит на 4 монтера, 3 на лотки, один на ПНР, з 12.05.2026 по 30.05.2026`,
+        },
+        p2: {
+          lat: 49.84,
+          lng: 26.22,
+          msg: `Обєкт: Оболонь. Запит на 12 монтерів, 6 на лотки, 3 на кабель, 3 пнр, з 01.08.2026 по 15.08.2026`,
+        },
+      };
+
+      Object.values(users).forEach((u) => {
+        const marker = L.marker([u.lat, u.lng], { draggable: true }).addTo(map);
+
+        marker.on("click", () => {
+          myFunction(u);
+        });
+        marker.on("dragend", (e) => {
+          const position = marker.getLatLng();
+          checkCollision(position);
+          console.log("New position:", position.lat, position.lng);
+        });
+      });
+
+      function myFunction(user) {
+        console.log("Clicked user:", user);
+        alert(`Монтер - ${user.user}. Доступний з: ${user.available}`);
+      }
+
+      const redMarkers = [];
+
+      Object.values(positions).forEach((p) => {
+        const marker = L.circleMarker([p.lat, p.lng], {
+          radius: 10,
+          color: "red",
+          fillColor: "red",
+          fillOpacity: 1,
+        }).addTo(map);
+        marker.on("click", () => {
+          alert(p.msg);
+        });
+        blinkMarker(marker);
+        redMarkers.push(marker);
+      });
+
+      function checkCollision(userPos) {
+        redMarkers.forEach((red) => {
+          const redPos = red.getLatLng();
+
+          const distance = map.distance(userPos, redPos);
+
+          if (distance < 30) {
+            red.setStyle({
+              color: "yellow",
+              fillColor: "yellow",
+            });
+            alert("Монтера призначено!");
+            console.log("🔥 collision!");
+          } else {
+            red.setStyle({
+              color: "red",
+              fillColor: "red",
+            });
+          }
+        });
+      }
+
+      function blinkMarker(marker) {
+        let visible = true;
+
+        setInterval(() => {
+          marker.setStyle({
+            fillOpacity: visible ? 1 : 0.2,
+            color: "red",
+            fillColor: "red",
+          });
+
+          visible = !visible;
+        }, 600);
+      }
+    </script>
+  </body>
+</html>
